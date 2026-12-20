@@ -24,18 +24,31 @@ Corpus业已证明，近似SATA ssd+13GiB的条件下就可以达到两位数速
 
 
 Over these past few weeks, Corpus started on an ageing ultrabook, where I deployed my first local model — Ring-mini-2.0, weighing in at nearly 10 GiB in full. From there, I moved it onto a modest 2-core, 2 GB server and pushed it from 0.19 t/s up to 2.9 t/s through purely lossless optimisation.
+
 Then I came back to the same ultrabook to take on Qwen4-35B-A3B (UD-Q4_K_M). It proved entirely viable to place the Q8-quantised PLE table on an ordinary USB flash drive, and lossless optimisations alone took decoding to a peak of 5.4 t/s. Immediately afterwards, 263 runs on an 8-core, 32 GB shared-storage cloud server underscored just how much SSD bandwidth matters on constrained hardware, demonstrated that double-digit pure-CPU inference on Qwen4 (UD-Q4_K_M) is well within reach on ordinary machines, and — to a fair degree — validated the research value of Corpus.
+
 B03 has been rather encouraging on a personal note as well. I am simply a student with no formal computer science background, hoping to contribute some small piece to the progress of a generation. Seeing the Corpus experiments land right where I had estimated is genuinely rewarding.
+
 Yet — forgive me for saying so — the community still holds a rather entrenched, pessimistic view of CPU inference and offloading weights to RAM. Speaking as something of a half-researcher who has just shown that even offloading weights to an SSD can work in practice, it leaves me with mixed feelings.
+
 Before laying out the goals of Corpus, I would like to share my own take on edge deployment.
+
 There is an unavoidable question: "If I have the money to buy all that hardware, why wouldn't I just subscribe to a few years — or even a decade — of cloud token plans instead?"
+
 Quite. Around the local-deployment crowd, everyone seems to have an RTX 5090, a Mac, or a Spark — even a B300 is hardly unheard of. Surely that ought not to be the price of admission for running models locally? Engines like Strata are already doing remarkable work optimising and adapting for far more modest GPUs.
+
 Back to the question: what can a locally hosted Qwen4 actually do? Perhaps I am simply out of the loop, yet I have never once seen anyone build a medium-to-large — or even moderately complex — project purely with Qwen4. Not once.
+
 And fair enough — edge models were never meant for that sort of heavy lifting. That belongs to far larger models, at least for the foreseeable future.
+
 So where does the value of an edge model lie?
+
 A personal assistant.
+
 It fits the "personal" part to a tee, and it is more than capable of being an "assistant" — something along the lines of Muse. It can handle most of our day-to-day matters on its own, and hand off or coordinate with cloud models whenever something goes beyond its reach. Seen in that light, we can afford to compromise a great deal on output speed for the sake of cost — everyday tasks hardly call for hundreds or thousands of tokens per second.
+
 Which is precisely why we need a bolder, more extreme line of research — one that explores how far deployment can be pushed on genuinely constrained hardware.
+
 Corpus has already demonstrated that roughly SATA-SSD speeds paired with 13 GiB of RAM are enough to reach double-digit output speeds on UD-Q4_K_M + Q8_0 PLE. Next, I will explore the limits of lossy optimisation. Further down the road, I hope to bring a genuinely personal — and genuinely capable — assistant to mobile devices.
 
 That is all for now.
