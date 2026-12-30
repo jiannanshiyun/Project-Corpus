@@ -1,0 +1,32 @@
+# Project-Corpus
+
+> Pure-CPU, extreme low-RAM (2-28 GiB) SSD/USB-offloaded inference benchmarks and runtime engine experiments for MoE LLMs — featuring exhaustive Qwen4-35B-A3B studies (PLE offloading, S3-FIFO non-uniform hotpools, quantization Pareto frontier, 40-layer anatomy, dynamic Top-K, cache-conditional hot-expert substitution, decoupled reference-mass renormalization, and static REAP pruning evaluation).
+
+- Repository: https://github.com/jiannanshiyun/Project-Corpus
+- Documentation Hub: https://jiannanshiyun.github.io/Project-Corpus/
+- Primary Hardware Scope: Pure CPU (Intel Xeon 8c32g Native & strict 4c AVX2 `ZMM=0`, 8 GB LPDDR3 consumer laptop, 2-28 GiB strict RAM budgets, NVMe SSD + USB flash drive, zero GPU).
+
+## Key Verified Benchmarks (Qwen4-35B-A3B, Pure CPU, Controlled 20.27 GiB Q8_0 PLE on SSD)
+
+- **16 GiB+ Full-RAM Tier**: `UD-Q2_K_XL` (15.05 GiB, 0 true 2-bit tensors; `IQ3_XXS/IQ3_S/IQ4_XS` mix) + `ik_llama.cpp -rtr` reaches **18.57 tok/s (d1)** / 12.70 tok/s (2.95x faster than stock `llama.cpp`), **96.0% GSM8K-50** (48/50), **95.0% HumanEval-40** (38/40), WT2 PPL 6.165.
+- **8-12 GiB High-End Tier**: `GSQ-RCO Q3_K` (15.47 GiB, untouched fixed backbone + lossless `token_embd` offload) + Corpus v3 achieves **11.1 / 14.9 / 16.3 tok/s** at 8 / 10 / 12 GiB RAM (17%-28% faster than `UD-Q2_K_XL + ik -rtr` in 8-12 GiB), **94.0% GSM8K-50** (47/50), **95.0% HumanEval-40** (38/40).
+- **4-6 GiB Extreme Low-RAM Tier (`T-Qwen4 9.8GB` + Corpus v3, strict 3.77-3.81 GiB / 6.04-6.13 GiB RSS, 4c AVX2)**:
+  - Lossless `Base_K8`: 4.3 tok/s (4G) / 9.2 tok/s (6G), 88.0% GSM8K, 90.0% HumanEval.
+  - **`HotSub_4G_w24` (Cache-Conditional Hot-Substitute, PSR / MoE-CORE)**: **6.3 tok/s (+46.5%) @ 4G**, **10.5-10.9 tok/s @ 6G**, **0.0 pp loss** (88.0% GSM8K, 90.0% HumanEval).
+  - **`Combo_124_40L` (40-Layer Sensitivity + Cache-Aware Dynamic Top-K)**: **5.9 tok/s (+37.2%) @ 4G**, **10.5 tok/s @ 6G**, **90.0% GSM8K (+2 pp over Base_K8)**, **90.0% HumanEval**.
+  - **`Static_K4 + REF_K2=8` (arXiv:2609.04575 Decoupled Reference-Mass Renorm)**: **8.7 tok/s (+102.3%, 2.02x) @ 4G**, **12.1 tok/s @ 6G**, cuts KLD by 55.6% (0.3388 -> 0.1504), **85.0% HumanEval** (34/40), 76.0% GSM8K.
+- **Key Negative Results**:
+  - Blind fixed-backbone requantization (`Q3_K-Q4BB`) improves WT2 PPL (6.79 -> 6.73) yet drops GSM8K **-10.0 pp** (94% -> 84%).
+  - Quantizing SSD-offloaded PLE (`Q8_0 -> IQ4_NL`) saves **0 RAM** yet drops GSM8K **-8.0 pp** (96% -> 88%).
+  - Qwen4 40-layer single-layer KLD scan (`K=8 -> K=4`): QSA full-attention mean KLD (0.01845) equals Gated DeltaNet mean KLD (0.01857); depth governs sensitivity (`L00-L24` high, peak `L20=0.02785`; `L26-L38` cliff-drops to `L29=0.00921` even as expert output norm `norm0` grows 8x to 30.85).
+  - Irreversible static pruning (`REAP -25%`) on ternary `T-Qwen4` yields only +2.3% 4G speed (4.3 -> 4.4 tok/s) while causing comment-loop collapse on zero-shot HumanEval (90% -> 0% WT2-calibrated / 7.5% multi-domain calibrated).
+
+## Experiment Reports
+
+- [Corpus-B01: Architecture & PLE SSD/USB Offloading](https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus-B01.md)
+- [Corpus-B02: 6-28 GiB RAM, Storage Bandwidth & CPU Scaling Matrix](https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus-B02.md)
+- [Corpus-B03: Belady-OPT Upper Bounds, S3-FIFO & Non-Uniform Layer Quotas](https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus_B03.md)
+- [Corpus-B04: Lossy Optimization Panorama (Quantization, 40-Layer Anatomy, Dynamic Top-K, HotSub, Decoupled Renorm & Static REAP)](https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus_B04.md)
+- [Early Series Corpus_01](https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus_01.md)
+- [Early Series Corpus_02](https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus_02.md)
+- [Early Series Corpus_03](https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus_03.md)
