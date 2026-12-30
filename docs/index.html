@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project-Corpus — Pure-CPU Low-RAM MoE &amp; Qwen4-35B-A3B SSD Offloading Benchmarks</title>
+  <meta name="description" content="Pure-CPU, 4-16 GiB low-RAM SSD/USB offloading benchmarks and runtime optimization for Qwen4-35B-A3B: PLE offloading, S3-FIFO non-uniform hotpools, UD-Q2_K_XL ik_llama.cpp -rtr, GSQ-RCO Q3_K, T-Qwen4 9.8GB, 40-layer sensitivity anatomy, cache-conditional HotSub, decoupled reference-mass renormalization, and static REAP pruning.">
+  <meta name="keywords" content="Project-Corpus, Qwen4-35B-A3B, MoE, pure CPU inference, low RAM, 4GB RAM LLM, SSD offloading, PLE offloading, llama.cpp, ik_llama.cpp, S3-FIFO, dynamic top-k, HotSub, REAP pruning, T-Qwen4, UD-Q2_K_XL, GSQ-RCO">
+  <link rel="canonical" href="https://jiannanshiyun.github.io/Project-Corpus/">
+  <!-- GOOGLE_VERIFICATION_META_HERE -->
+  <!-- BING_VERIFICATION_META_HERE -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Project-Corpus — Pure-CPU Low-RAM Qwen4-35B-A3B MoE Inference">
+  <meta property="og:description" content="Running Qwen4-35B-A3B on pure CPU in 4-16 GiB RAM with SSD/USB offloading: up to 8.7 tok/s in 3.8 GiB RAM, 11.1-16.3 tok/s in 8-12 GiB, and 18.57 tok/s at 16 GiB+.">
+  <meta property="og:url" content="https://jiannanshiyun.github.io/Project-Corpus/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Project-Corpus",
+    "description": "Pure-CPU low-RAM (2-28 GiB) SSD/USB offloading benchmarks, S3-FIFO non-uniform expert hotpools, and runtime dynamic Top-K / HotSub / decoupled renormalization optimization for Qwen4-35B-A3B MoE.",
+    "url": "https://jiannanshiyun.github.io/Project-Corpus/",
+    "codeRepository": "https://github.com/jiannanshiyun/Project-Corpus",
+    "author": { "@type": "Person", "name": "jiannanshiyun", "url": "https://github.com/jiannanshiyun" },
+    "programmingLanguage": ["C++", "Python"],
+    "keywords": ["Qwen4-35B-A3B", "MoE", "CPU inference", "SSD offloading", "llama.cpp", "ik_llama.cpp", "S3-FIFO", "dynamic top-k", "REAP pruning"],
+    "dateModified": "2026-12-30"
+  }
+  </script>
+  <style>
+    :root { --bg:#f6f7f5; --card:#fff; --ink:#16191d; --sub:#525861; --muted:#767d87; --border:#d2d6da; --blue:#2e6f95; --vermilion:#c8522d; --teal:#2b7a62; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:'Segoe UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif; line-height:1.65; }
+    .wrap { max-width:1020px; margin:0 auto; padding:36px 24px 72px; }
+    header { border-bottom:1px solid var(--border); padding-bottom:24px; margin-bottom:28px; }
+    .brand { display:flex; align-items:center; gap:14px; margin-bottom:10px; }
+    h1 { margin:0; font-size:2rem; letter-spacing:-0.02em; }
+    .lead { margin:8px 0 16px; color:var(--sub); font-size:1.02rem; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:10px; }
+    .btn { display:inline-block; padding:8px 15px; border-radius:4px; text-decoration:none; font-weight:600; font-size:0.92rem; border:1px solid var(--border); background:var(--card); color:var(--ink); }
+    .btn.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+    .btn.accent { background:var(--vermilion); color:#fff; border-color:var(--vermilion); }
+    h2 { margin:34px 0 12px; font-size:1.32rem; border-left:4px solid var(--vermilion); padding-left:11px; }
+    .grid-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:18px 0; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:5px; padding:16px; }
+    .card .k { font-size:0.82rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+    .card .v { font-size:1.55rem; font-weight:700; color:var(--ink); margin:4px 0; }
+    .card .v.hot { color:var(--vermilion); }
+    .card .v.blue { color:var(--blue); }
+    .card .v.teal { color:var(--teal); }
+    .card .d { font-size:0.88rem; color:var(--sub); }
+    table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); font-size:0.9rem; margin:14px 0 20px; }
+    th, td { padding:9px 11px; border-bottom:1px solid #e6e9ec; text-align:left; }
+    th { background:#eef1f3; font-weight:700; white-space:nowrap; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    .note { background:#eef1f3; border-left:3px solid var(--blue); padding:12px 16px; margin:16px 0; font-size:0.93rem; color:var(--sub); }
+    ul.links { padding-left:20px; }
+    ul.links li { margin:6px 0; }
+    a { color:var(--blue); }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); font-size:0.86rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="38" height="32" viewBox="0 0 38 32" aria-hidden="true">
+        <polygon points="0,2 25,2 13,30 0,30" fill="#16191d"/>
+        <polygon points="29,2 34,2 22,30 17,30" fill="#8b929c"/>
+      </svg>
+      <h1>Project-Corpus</h1>
+    </div>
+    <p class="lead">
+      <strong>Pure-CPU, 2-28 GiB Low-RAM MoE Inference &amp; SSD/USB Offloading Benchmarks for Qwen4-35B-A3B</strong><br>
+      探索纯 CPU + 有限内存（4-16 GiB）+ SSD / U 盘条件下的 MoE 大模型端侧部署极限：PLE 卸载、S3-FIFO 非均匀热池、量化帕累托前沿、40 层解剖、动态 Top-K、缓存热池替身路由与静态 REAP 剪枝全栈实测。
+    </p>
+    <div class="cta-row">
+      <a class="btn primary" href="https://github.com/jiannanshiyun/Project-Corpus">GitHub Repository</a>
+      <a class="btn accent" href="https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus_B04.md">Corpus-B04 (Latest)</a>
+      <a class="btn" href="https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus_B03.md">Corpus-B03</a>
+      <a class="btn" href="https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus-B02.md">Corpus-B02</a>
+      <a class="btn" href="https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus-B01.md">Corpus-B01</a>
+      <a class="btn" href="./llms.txt">llms.txt (AI Index)</a>
+    </div>
+  </header>
+
+  <section>
+    <div class="grid-cards">
+      <div class="card"><div class="k">4 GiB RAM · 0.0 pp Loss</div><div class="v hot">6.3 tok/s</div><div class="d"><code>T-Qwen4 + HotSub_4G_w24</code> (4c AVX2, 3.79 GiB RSS) · GSM8K 88% · HumanEval 90%</div></div>
+      <div class="card"><div class="k">4 GiB RAM · 2.02x Speed</div><div class="v hot">8.7 tok/s</div><div class="d"><code>Static_K4 + REF_K2=8</code> (arXiv:2609.04575) · 3.77 GiB RSS · HumanEval 85%</div></div>
+      <div class="card"><div class="k">8-12 GiB High-End CPU</div><div class="v blue">11.1-16.3 tok/s</div><div class="d"><code>GSQ-RCO Q3_K + embd offload</code> · GSM8K 94% · HumanEval 95%</div></div>
+      <div class="card"><div class="k">16 GiB+ Full-RAM King</div><div class="v teal">18.57 tok/s</div><div class="d"><code>UD-Q2_K_XL + ik_llama.cpp -rtr</code> (d1, 2.95x vs stock) · GSM8K 96% · HE 95%</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tiered Deployment Recommendations (Qwen4-35B-A3B · Pure CPU)</h2>
+    <table>
+      <thead>
+        <tr><th>RAM Budget</th><th>Recommended Stack</th><th class="num">Speed (tok/s)</th><th class="num">GSM8K-50</th><th class="num">HumanEval-40</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>16 GiB+</strong></td><td><code>UD-Q2_K_XL</code> + <code>ik_llama.cpp -rtr</code></td><td class="num"><strong>18.57</strong> (8c d1)</td><td class="num"><strong>96.0%</strong></td><td class="num"><strong>95.0%</strong></td><td>0 true 2-bit tensors (15.05 GiB); WT2 PPL 6.165</td></tr>
+        <tr><td><strong>8-12 GiB</strong></td><td><code>GSQ-RCO Q3_K</code> + Corpus v3 + <code>embd</code> offload</td><td class="num"><strong>11.1 / 14.9 / 16.3</strong></td><td class="num"><strong>94.0%</strong></td><td class="num"><strong>95.0%</strong></td><td>17%-28% faster than UD-Q2 in 8-12 GiB</td></tr>
+        <tr><td><strong>4-6 GiB (Zero-Loss)</strong></td><td><code>T-Qwen4 9.8GB</code> + <code>HotSub_4G_w24</code></td><td class="num"><strong>6.3</strong> (4G) / <strong>10.9</strong> (6G)</td><td class="num"><strong>88.0%</strong></td><td class="num"><strong>90.0%</strong></td><td>Cache-conditional hot-expert substitute; 0.0 pp loss vs K=8</td></tr>
+        <tr><td><strong>4-6 GiB (Math)</strong></td><td><code>T-Qwen4 9.8GB</code> + <code>Combo_124_40L</code></td><td class="num"><strong>5.9</strong> (4G) / <strong>10.5</strong> (6G)</td><td class="num"><strong>90.0%</strong></td><td class="num"><strong>90.0%</strong></td><td>40-layer sensitivity + S3-FIFO; beats Base K=8 on GSM8K (+2 pp)</td></tr>
+        <tr><td><strong>4-6 GiB (Max Speed)</strong></td><td><code>T-Qwen4 9.8GB</code> + <code>Static_K4 + REF_K2=8</code></td><td class="num"><strong>8.7</strong> (4G) / <strong>12.1</strong> (6G)</td><td class="num">76.0%</td><td class="num"><strong>85.0%</strong></td><td>Active experts halved (8&rarr;4) + decoupled renorm; +102% at 4G</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <strong>Key Negative Findings Verified in Corpus-B04:</strong>
+      (1) <strong>Never quantize SSD-offloaded PLE</strong> (<code>Q8_0 &rarr; IQ4_NL</code> saves 0 RAM yet drops GSM8K <strong>-8.0 pp</strong>, 96% &rarr; 88%);
+      (2) <strong>Never blindly requant the fixed backbone</strong> (<code>Q3_K-Q4BB</code> lowers WT2 PPL yet drops GSM8K <strong>-10.0 pp</strong>, 94% &rarr; 84%);
+      (3) <strong>Never stack static REAP pruning on ternary <code>T-Qwen4</code></strong> (+2.3% speed at 4G, yet HumanEval collapses <strong>90% &rarr; 0%-7.5%</strong> into comment-repetition loops).
+    </div>
+  </section>
+
+  <section>
+    <h2>Full Experiment Series on GitHub</h2>
+    <ul class="links">
+      <li><a href="https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus-B01.md">Corpus-B01</a> — Qwen4-35B-A3B Architecture Breakdown &amp; PLE SSD/USB Offloading</li>
+      <li><a href="https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus-B02.md">Corpus-B02</a> — 6-28 GiB RAM Sweep, NVMe/USB Storage Bandwidth &amp; CPU Compute Scaling (263 Runs)</li>
+      <li><a href="https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus_B03.md">Corpus-B03</a> — Belady-OPT Theoretical Bounds, S3-FIFO Eviction &amp; Non-Uniform 40-Layer Quotas</li>
+      <li><a href="https://github.com/jiannanshiyun/Project-Corpus/blob/main/experiments/Corpus_B04.md">Corpus-B04</a> — Lossy Optimization Panorama: Quantization, 40-Layer Anatomy, Dynamic Top-K, HotSub, Decoupled Renorm &amp; Static REAP</li>
+    </ul>
+  </section>
+
+  <footer>
+    Project-Corpus · Pure-CPU MoE Research Archive · Updated 2026-12-30 ·
+    <a href="https://github.com/jiannanshiyun/Project-Corpus">github.com/jiannanshiyun/Project-Corpus</a> ·
+    <a href="./llms.txt">llms.txt</a> ·
+    <a href="./sitemap.xml">sitemap.xml</a>
+  </footer>
+</div>
+</body>
+</html>
